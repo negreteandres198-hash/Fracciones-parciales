@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fracciones Parciales — Andres Negrete Grimaldo 6-B</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.1/math.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black:   #0a0a0a;
+  --g1:      #141414;
+  --g2:      #1e1e1e;
+  --g3:      #2a2a2a;
+  --g4:      #383838;
+  --g5:      #505050;
+  --g6:      #6e6e6e;
+  --g7:      #909090;
+  --g8:      #b8b8b8;
+  --g9:      #d4d4d4;
+  --white:   #f0f0f0;
+  --pure:    #ffffff;
+}
+
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+html { font-size:14px; }
+
+body {
+  background: var(--g1);
+  color: var(--g9);
+  font-family: 'IBM Plex Mono', monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  display: flex;
+  align-items: stretch;
+  height: 48px;
+  border-bottom: 1px solid var(--g3);
+  background: var(--black);
+  flex-shrink: 0;
+}
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  border-right: 1px solid var(--g3);
+}
+.brand-sym {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--white);
+  line-height: 1;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+.brand-title {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--g7);
+}
+.topbar-meta {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-left: auto;
+}
+.meta-item {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 20px;
+  border-left: 1px solid var(--g3);
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--g5);
+}
+.meta-item span { color: var(--g7); }
+
+/* ── LAYOUT ── */
+.layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  height: calc(100vh - 48px);
+}
+
+/* ── SIDEBAR (left panel) ── */
+.sidebar {
+  width: 300px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--g3);
+  background: var(--black);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--g3); }
+
+.sidebar-section {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--g2);
+}
+
+.sec-label {
+  font-size: 9px;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--g5);
+  margin-bottom: 12px;
+}
+
+/* ── FRACTION INPUT ── */
+.frac-wrap {
+  background: var(--g1);
+  border: 1px solid var(--g3);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.frac-row {
+  display: flex;
+  align-items: center;
+}
+.frac-sym {
+  width: 36px;
+  text-align: center;
+  font-size: 20px;
+  color: var(--g6);
+  flex-shrink: 0;
+  padding: 10px 0;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 300;
+}
+.frac-field {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--white);
+  padding: 10px 10px 10px 0;
+  caret-color: var(--g8);
+}
+.frac-field::placeholder { color: var(--g4); font-size: 11.5px; }
+.frac-suffix {
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--g5);
+  font-style: italic;
+  flex-shrink: 0;
+}
+.frac-sep {
+  height: 1px;
+  background: var(--g3);
+  margin: 0 10px 0 36px;
+}
+
+/* ── TIPO ── */
+.tipo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.tipo-btn {
+  padding: 7px;
+  border: 1px solid var(--g3);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--g5);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: all .15s;
+  text-align: center;
+}
+.tipo-btn.on {
+  border-color: var(--g6);
+  background: var(--g2);
+  color: var(--white);
+}
+.tipo-btn:not(.on):hover { border-color: var(--g4); color: var(--g7); }
+
+.limites { display: none; gap: 8px; margin-bottom: 10px; }
+.limites.vis { display: flex; }
+.lim-group { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.lim-lbl { font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--g5); }
+.lim-input {
+  padding: 7px 10px;
+  background: var(--g1);
+  border: 1px solid var(--g3);
+  border-radius: 2px;
+  color: var(--white);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .15s;
+}
+.lim-input:focus { border-color: var(--g5); }
+
+/* ── BUTTONS ── */
+.btn-stack { display: flex; flex-direction: column; gap: 6px; }
+.btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: 2px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all .15s;
+  border: 1px solid transparent;
+}
+.btn-primary {
+  background: var(--white);
+  color: var(--black);
+  border-color: var(--white);
+}
+.btn-primary:hover { background: var(--pure); }
+.btn-secondary {
+  background: transparent;
+  color: var(--g6);
+  border-color: var(--g3);
+}
+.btn-secondary:hover { border-color: var(--g5); color: var(--g8); }
+
+/* ── AUTHOR BLOCK ── */
+.author-block {
+  margin-top: auto;
+  padding: 16px 20px;
+  border-top: 1px solid var(--g2);
+}
+.author-name {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--g8);
+  line-height: 1.4;
+}
+.author-sub {
+  font-size: 10px;
+  color: var(--g5);
+  letter-spacing: .1em;
+  margin-top: 3px;
+}
+
+/* ── MAIN (right panel) ── */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  background: var(--g1);
+  display: flex;
+  flex-direction: column;
+}
+.main::-webkit-scrollbar { width: 4px; }
+.main::-webkit-scrollbar-thumb { background: var(--g3); }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--g3);
+}
+.empty-sym {
+  font-size: 96px;
+  font-weight: 300;
+  line-height: 1;
+  font-family: 'IBM Plex Sans', sans-serif;
+  letter-spacing: -.02em;
+}
+.empty-label {
+  font-size: 10px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: var(--g4);
+}
+
+/* ── OUTPUT AREA ── */
+.output {
+  padding: 24px 28px 40px;
+}
+
+/* ── RESULT HERO ── */
+.result-hero {
+  margin-bottom: 28px;
+  padding: 22px 24px;
+  background: var(--g2);
+  border: 1px solid var(--g3);
+  border-radius: 3px;
+  position: relative;
+  overflow: hidden;
+}
+.result-hero::before {
+  content: '∫';
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 88px;
+  font-weight: 300;
+  color: var(--g2);
+  pointer-events: none;
+  line-height: 1;
+  filter: brightness(1.4);
+}
+.result-label {
+  font-size: 9px;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--g5);
+  margin-bottom: 10px;
+}
+.result-expr {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: clamp(12px, 1.8vw, 16px);
+  color: var(--white);
+  line-height: 1.8;
+  word-break: break-all;
+}
+.result-def {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--g3);
+}
+.result-def-label {
+  font-size: 9px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--g5);
+  margin-bottom: 6px;
+}
+.result-def-val {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 28px;
+  font-weight: 300;
+  color: var(--white);
+  letter-spacing: -.01em;
+}
+
+/* ── STEPS ── */
+.steps-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.steps-title {
+  font-size: 9px;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--g5);
+}
+.steps-line {
+  flex: 1;
+  height: 1px;
+  background: var(--g3);
+}
+
+.step {
+  display: flex;
+  gap: 0;
+  margin-bottom: 6px;
+  border: 1px solid var(--g2);
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--g2);
+  animation: stepIn .25s ease both;
+}
+@keyframes stepIn { from { opacity:0; transform:translateX(8px) } to { opacity:1; transform:translateX(0) } }
+
+.step-num {
+  width: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 10px 0 0;
+  font-size: 9px;
+  color: var(--g4);
+  font-weight: 500;
+  letter-spacing: .05em;
+  border-right: 1px solid var(--g3);
+  background: var(--black);
+}
+
+.step-content { flex: 1; padding: 8px 12px 10px; min-width: 0; }
+
+.step-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+.step-name {
+  font-size: 11px;
+  color: var(--g7);
+  font-weight: 500;
+}
+.step-op {
+  font-size: 10.5px;
+  color: var(--g5);
+  margin-left: auto;
+  white-space: nowrap;
+  padding-left: 8px;
+}
+
+.step-body {
+  font-size: 12px;
+  color: var(--g8);
+  line-height: 1.9;
+}
+.step-body .fm { color: var(--g9); }
+.step-body .sub { color: var(--g5); font-size: 11px; }
+
+/* accent left borders */
+.step.s-init { border-left: 2px solid var(--g5); }
+.step.s-fact { border-left: 2px solid var(--g4); }
+.step.s-div  { border-left: 2px solid var(--g5); }
+.step.s-piv  { border-left: 2px solid var(--g5); }
+.step.s-swap { border-left: 2px solid var(--g4); }
+.step.s-elim { border-left: 2px solid var(--g2); }
+.step.s-coef { border-left: 2px solid var(--g6); }
+.step.s-int  { border-left: 2px solid var(--g7); }
+
+.step.s-coef .step-name { color: var(--white); }
+.step.s-int  .step-name { color: var(--g9); }
+
+/* ── MATRIX ── */
+.mat-wrap { overflow-x: auto; padding: 6px 0 4px; }
+.mat-outer { display: flex; align-items: center; gap: 2px; }
+.mat-bracket {
+  font-size: clamp(32px,4vw,44px);
+  color: var(--g5);
+  line-height: 1;
+  padding: 0 2px;
+  font-weight: 300;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+table.mat { border-collapse: collapse; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; }
+table.mat td { padding: 2px 8px; text-align: right; color: var(--g7); min-width: 36px; white-space: nowrap; }
+table.mat th { padding: 2px 8px; text-align: center; font-size: 9px; color: var(--g4); letter-spacing: .08em; font-weight: 400; }
+table.mat td.sep { color: var(--g4); font-size: 13px; text-align: center; min-width: 10px; padding: 2px 5px; }
+table.mat td.rhs { color: var(--g8); padding-left: 10px; }
+table.mat td.piv { color: var(--white); font-weight: 600; background: var(--g3); border-radius: 2px; }
+
+/* ── COEFS ── */
+.coefs-row { display: flex; flex-wrap: wrap; gap: 20px; padding: 8px 0 4px; }
+.coef-item { display: flex; flex-direction: column; gap: 2px; }
+.coef-var { font-size: 10px; color: var(--g5); letter-spacing: .06em; }
+.coef-val {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 22px;
+  font-weight: 300;
+  color: var(--white);
+  letter-spacing: -.01em;
+}
+
+/* ── ERROR ── */
+.error-wrap {
+  padding: 24px 28px;
+}
+.error-box {
+  padding: 14px 16px;
+  border: 1px solid var(--g3);
+  border-left: 3px solid var(--g6);
+  border-radius: 0 2px 2px 0;
+  background: var(--g2);
+  font-size: 12px;
+  color: var(--g7);
+  line-height: 1.9;
+}
+.error-box strong {
+  display: block;
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--g8);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+/* ── HISTORY ── */
+.hist-section {
+  padding: 14px 20px 16px;
+  border-bottom: 1px solid var(--g2);
+}
+.hist-list { display: flex; flex-direction: column; gap: 5px; max-height: 160px; overflow-y: auto; }
+.hist-list::-webkit-scrollbar { width: 2px; }
+.hist-list::-webkit-scrollbar-thumb { background: var(--g3); }
+.hist-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+  background: var(--g1);
+  border: 1px solid var(--g2);
+  border-radius: 2px;
+  font-size: 10.5px;
+}
+.hist-f { color: var(--g5); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hist-arr { color: var(--g4); flex-shrink: 0; }
+.hist-r { color: var(--g7); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hist-empty { font-size: 10px; color: var(--g3); padding: 10px 0; letter-spacing: .1em; }
+
+/* scrollbar for sidebar */
+.sidebar { scrollbar-width: thin; scrollbar-color: var(--g3) transparent; }
+
+/* responsive */
+@media (max-width: 640px) {
+  .layout { flex-direction: column; height: auto; }
+  .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--g3); }
+  .topbar-meta { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-sym">∫</span>
+    <span class="brand-title">Fracciones Parciales</span>
+  </div>
+  <div class="topbar-meta">
+    <div class="meta-item">Gauss-Jordan</div>
+    <div class="meta-item">Paso a paso</div>
+    <div class="meta-item"><span>Andres Negrete Grimaldo&nbsp;</span>&nbsp;6-B</div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <!-- Input section -->
+    <div class="sidebar-section">
+      <div class="sec-label">Integral</div>
+      <div class="frac-wrap">
+        <div class="frac-row">
+          <span class="frac-sym">∫</span>
+          <input class="frac-field" type="text" id="num" placeholder="Numerador" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="frac-sep"></div>
+        <div class="frac-row">
+          <span class="frac-sym" style="font-size:11px;color:var(--g4);letter-spacing:.04em;">den</span>
+          <input class="frac-field" type="text" id="den" placeholder="Denominador" autocomplete="off" spellcheck="false">
+          <span class="frac-suffix">dx</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tipo section -->
+    <div class="sidebar-section">
+      <div class="sec-label">Tipo</div>
+      <div class="tipo-grid">
+        <button class="tipo-btn on" id="btn-indef" onclick="setTipo('indef')">Indefinida</button>
+        <button class="tipo-btn"    id="btn-def"   onclick="setTipo('def')">Definida [a,b]</button>
+      </div>
+      <div class="limites" id="limites">
+        <div class="lim-group">
+          <div class="lim-lbl">Límite a</div>
+          <input class="lim-input" type="text" id="lim-a" placeholder="1">
+        </div>
+        <div class="lim-group">
+          <div class="lim-lbl">Límite b</div>
+          <input class="lim-input" type="text" id="lim-b" placeholder="2">
+        </div>
+      </div>
+      <div class="btn-stack">
+        <button class="btn btn-primary" onclick="resolver()">Calcular</button>
+        <button class="btn btn-secondary" onclick="limpiarTodo()">Limpiar</button>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="hist-section">
+      <div class="sec-label" style="margin-bottom:10px;">Historial</div>
+      <div class="hist-list" id="historial">
+        <div class="hist-empty">— vacío —</div>
+      </div>
+    </div>
+
+    <!-- Author -->
+    <div class="author-block">
+      <div class="author-name">Andres Negrete Grimaldo</div>
+      <div class="author-sub">Cálculo Integral · Grupo 6-B</div>
+    </div>
+
+  </aside>
+
+  <!-- MAIN OUTPUT -->
+  <main class="main" id="main-output">
+    <div class="empty-state">
+      <div class="empty-sym">∫</div>
+      <div class="empty-label">Resultado</div>
+    </div>
+  </main>
+
+</div>
+
+<script>
+'use strict';
+
+class F {
+  constructor(n,d){
+    if(d===undefined)d=1n;
+    n=F._b(n);d=F._b(d);
+    if(d===0n)throw new Error('División por cero');
+    const g=F._g(n<0n?-n:n,d<0n?-d:d);
+    const s=d<0n?-1n:1n;
+    this.n=s*n/g;this.d=(d<0n?-d:d)/g;
+  }
+  static _g(a,b){while(b){const t=b;b=a%b;a=t;}return a||1n;}
+  static _b(v){
+    if(typeof v==='bigint')return v;
+    if(typeof v==='number'){
+      if(!isFinite(v))throw new Error('Valor no finito');
+      return F._b(v.toString());
+    }
+    if(typeof v==='string'){
+      v=v.trim();
+      if(v.includes('/'))throw new Error('usar F.p()');
+      if(v.includes('.')){
+        const neg=v.startsWith('-'),abs=neg?v.slice(1):v;
+        const[ip,dp='']= abs.split('.');
+        const sc=BigInt('1'+'0'.repeat(dp.length));
+        const nm=BigInt(ip||'0')*sc+BigInt(dp||'0');
+        return neg?-nm:nm;
+      }
+      const r=Math.round(parseFloat(v));
+      if(!isFinite(r))throw new Error('Valor inválido: '+v);
+      return BigInt(r);
+    }
+    throw new Error('Tipo no soportado');
+  }
+  static p(s){
+    s=String(s).trim();
+    if(s===''||s==='-')throw new Error('Valor vacío');
+    if(s.includes('/')){
+      const i=s.lastIndexOf('/');
+      return F.p(s.slice(0,i)).div(F.p(s.slice(i+1)));
+    }
+    if(s.includes('.')){
+      const neg=s.startsWith('-'),abs=neg?s.slice(1):s;
+      const[ip,dp='']= abs.split('.');
+      const sc=BigInt('1'+'0'.repeat(dp.length));
+      const g=F._g(BigInt(ip||'0')*sc+BigInt(dp||'0'),sc);
+      const nn=(BigInt(ip||'0')*sc+BigInt(dp||'0'))/g;
+      return new F(neg?-nn:nn,sc/g);
+    }
+    return new F(BigInt(Math.round(parseFloat(s))),1n);
+  }
+  add(o){return new F(this.n*o.d+o.n*this.d,this.d*o.d);}
+  sub(o){return new F(this.n*o.d-o.n*this.d,this.d*o.d);}
+  mul(o){return new F(this.n*o.n,this.d*o.d);}
+  div(o){return new F(this.n*o.d,this.d*o.n);}
+  neg(){return new F(-this.n,this.d);}
+  isZero(){return this.n===0n;}
+  isOne(){return this.n===this.d;}
+  val(){return Number(this.n)/Number(this.d);}
+  str(){
+    if(this.n===0n)return'0';
+    if(this.d===1n)return this.n.toString();
+    return this.n+'/'+this.d;
+  }
+  strSgn(){return(this.n>=0n?'+':'')+this.str();}
+}
+
+function normalizarEntrada(s){
+  let r=s.trim();
+  const sup={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'};
+  r=r.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>'^'+m.split('').map(ch=>sup[ch]).join(''));
+  r=r.replace(/\bsen\s*\(/gi,'sin(');
+  r=r.replace(/\btg\s*\(/gi,'tan(');
+  r=r.replace(/\bln\s*\(/g,'log(');
+  r=r.replace(/\be\^\(([^)]+)\)/g,(_,e)=>'exp('+e+')');
+  r=r.replace(/\be\^(-?[\d.]*x)/g,(_,e)=>'exp('+e+')');
+  r=r.replace(/\be\^x/g,'exp(x)');
+  r=r.replace(/\s+/g,'');
+  r=r.replace(/(\d)(x)/gi,'$1*$2');
+  r=r.replace(/(\d)\(/g,'$1*(');
+  return r;
+}
+function norm(s){return normalizarEntrada(s);}
+function evalP(p,x){let v=0;for(const c of p)v=v*x+c;return v;}
+function mulP(a,b){
+  const r=new Array(a.length+b.length-1).fill(0);
+  for(let i=0;i<a.length;i++)for(let j=0;j<b.length;j++)r[i+j]+=a[i]*b[j];
+  return r;
+}
+function addP(a,b){
+  const la=a.length,lb=b.length,lr=Math.max(la,lb);
+  const r=new Array(lr).fill(0);
+  for(let i=0;i<la;i++)r[lr-la+i]+=a[i];
+  for(let i=0;i<lb;i++)r[lr-lb+i]+=b[i];
+  return r;
+}
+function divPolyLong(num,den){
+  let rem=[...num];const q=[];
+  while(rem.length>=den.length){
+    const c=rem[0]/den[0];q.push(c);
+    for(let i=0;i<den.length;i++)rem[i]-=c*den[i];
+    rem.shift();
+  }
+  while(rem.length>1&&Math.abs(rem[0])<1e-9)rem.shift();
+  return{q,r:rem};
+}
+function polyCoeffs(expr,maxG){
+  if(maxG===undefined)maxG=6;
+  const coeffs=[];
+  for(let k=maxG;k>=0;k--){
+    try{
+      let node=math.parse(expr);
+      for(let d=0;d<k;d++)node=math.derivative(node,'x');
+      let fact=1;for(let f=1;f<=k;f++)fact*=f;
+      const val=math.evaluate(node.toString(),{x:0});
+      coeffs.push(Math.round(val/fact*1e7)/1e7);
+    }catch(e){coeffs.push(0);}
+  }
+  while(coeffs.length>1&&Math.abs(coeffs[0])<1e-9)coeffs.shift();
+  return coeffs;
+}
+function divisores(n){
+  n=Math.abs(Math.round(n))||1;
+  const d=[];for(let i=1;i<=n;i++)if(n%i===0)d.push(i);return d;
+}
+function factorizarPoly(coeffs){
+  let poly=[...coeffs];const lead=poly[0];
+  poly=poly.map(c=>c/lead);const factores=[];
+  function findRacionalRoot(p){
+    const cte=Math.abs(Math.round(p[p.length-1]*1e6)/1e6)||1;
+    const ldr=Math.abs(Math.round(p[0]*1e6)/1e6)||1;
+    const divC=divisores(Math.round(cte));const divL=divisores(Math.round(ldr));
+    const cands=new Set();
+    for(const q of divL)for(const r of divC){cands.add(r/q);cands.add(-r/q);}
+    for(const r of [...cands].sort((a,b)=>Math.abs(a)-Math.abs(b))){
+      if(Math.abs(evalP(p,r))<1e-5)return r;
+    }
+    return null;
+  }
+  function divSint(p,r){const q=[];let rem=0;for(const c of p){rem=rem*r+c;q.push(rem);}q.pop();return q;}
+  let restante=[...poly];
+  while(restante.length>3){
+    const r=findRacionalRoot(restante);if(r===null)break;
+    const rr=Math.round(r*1e6)/1e6;let mult=0;let tmp=[...restante];
+    while(Math.abs(evalP(tmp,rr))<1e-5&&tmp.length>1){tmp=divSint(tmp,rr);mult++;tmp=tmp.map(c=>Math.round(c*1e9)/1e9);}
+    const b=-rr;const bs=Math.round(b*1e6)/1e6;
+    let str;if(bs===0)str='x';else if(bs>0)str=`x+${bs}`;else str=`x${bs}`;
+    factores.push({type:'linear',a:1,b:bs,pow:mult,str});
+    for(let m=0;m<mult;m++){restante=divSint(restante,rr);}
+    restante=restante.map(c=>Math.round(c*1e9)/1e9);
+    while(restante.length>1&&Math.abs(restante[0])<1e-9)restante.shift();
+  }
+  if(restante.length===3){
+    const[A,B,C]=restante;const disc=B*B-4*A*C;
+    if(disc>=0){
+      const r1=(-B+Math.sqrt(disc))/(2*A);const r2=(-B-Math.sqrt(disc))/(2*A);
+      [r1,r2].forEach(r=>{
+        const rr=Math.round(r*1e6)/1e6;const b=-rr;const bs=Math.round(b*1e6)/1e6;
+        let str;if(bs===0)str='x';else if(bs>0)str=`x+${bs}`;else str=`x${bs}`;
+        factores.push({type:'linear',a:1,b:bs,pow:1,str});
+      });
+    }else{
+      const An=Math.round(A*1e6)/1e6,Bn=Math.round(B*1e6)/1e6,Cn=Math.round(C*1e6)/1e6;
+      let str='';
+      if(An===1)str+='x^2';else str+=`${An}x^2`;
+      if(Bn>0)str+=`+${Bn}x`;else if(Bn<0)str+=`${Bn}x`;
+      if(Cn>0)str+=`+${Cn}`;else if(Cn<0)str+=`${Cn}`;
+      factores.push({type:'quad',A:An,B:Bn,C:Cn,pow:1,str});
+    }
+  }else if(restante.length===2){
+    const[a,b]=restante;const r=-b/a;const rr=Math.round(r*1e6)/1e6;
+    const bs=Math.round((-rr)*1e6)/1e6;
+    let str;if(bs===0)str='x';else if(bs>0)str=`x+${bs}`;else str=`x${bs}`;
+    factores.push({type:'linear',a:1,b:bs,pow:1,str});
+  }
+  return{factores,lead};
+}
+function parseDen(denRaw){
+  const s=denRaw.trim();
+  if(s.includes(',')){return s.split(',').map(p=>p.trim()).filter(Boolean).map(parseFactorStr);}
+  const expr=norm(s);const coeffs=polyCoeffs(expr);const grado=coeffs.length-1;
+  if(grado===1){return[parseFactorStr(s)];}
+  const{factores}=factorizarPoly(coeffs);
+  if(!factores.length)throw new Error(`No se pudo factorizar "${s}". Escribe los factores separados por coma.`);
+  return factores;
+}
+function parseFactorStr(s){
+  s=s.trim();
+  const mPow=s.match(/^\((.+)\)\^(\d+)$/)||s.match(/^(.+)\^(\d+)$/);
+  let base=s,pow=1;
+  if(mPow){base=mPow[1].trim();pow=parseInt(mPow[2]);}
+  const bn=norm(base);
+  if(bn.includes('x^2')||bn.includes('x*x')){
+    const coeffs=polyCoeffs(bn,2);
+    if(coeffs.length!==3)throw new Error(`Factor cuadrático inválido: "${s}"`);
+    const[A,B,C]=coeffs;const disc=B*B-4*A*C;
+    if(disc>=0)throw new Error(`El factor "${base}" tiene raíces reales. Factorízalo primero.`);
+    let str='';
+    if(A===1)str+='x^2';else str+=`${A}x^2`;
+    if(B>0)str+=`+${B}x`;else if(B<0)str+=`${B}x`;
+    if(C>0)str+=`+${C}`;else if(C<0)str+=`${C}`;
+    return{type:'quad',A,B,C,pow,str};
+  }
+  const m=bn.match(/^([+-]?\d*\.?\d*)\*?x([+-]\d*\.?\d*)?$/i);
+  if(!m)throw new Error(`Factor no reconocido: "${s}"`);
+  let a=m[1];
+  if(a===''||a==='+')a=1;else if(a==='-')a=-1;else a=parseFloat(a);
+  const b=m[2]?parseFloat(m[2]):0;
+  let str;
+  if(a===1)str=b===0?'x':b>0?`x+${b}`:`x${b}`;
+  else if(a===-1)str=b===0?'-x':b>0?`-x+${b}`:`-x${b}`;
+  else str=b===0?`${a}x`:b>0?`${a}x+${b}`:`${a}x${b}`;
+  return{type:'linear',a,b,pow,str};
+}
+function buildTerminos(factores){
+  const terminos=[];const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';let li=0;
+  factores.forEach(f=>{
+    for(let p=1;p<=f.pow;p++){
+      const label=alphabet[li++];
+      if(f.type==='linear'){
+        const fStrPow=p>1?`(${f.str})^${p}`:f.str;
+        terminos.push({labels:[label],factorStr:fStrPow,factorBase:f,power:p,isQuad:false,numStr:label});
+      }else{
+        const l2=alphabet[li++];
+        const fStrPow=p>1?`(${f.str})^${p}`:f.str;
+        terminos.push({labels:[label,l2],factorStr:fStrPow,factorBase:f,power:p,isQuad:true,numStr:`${label}x+${l2}`});
+      }
+    }
+  });
+  return terminos;
+}
+function productoTotal(factores){
+  let poly=[1];
+  factores.forEach(f=>{
+    let fp;
+    if(f.type==='linear'){let fPoly=[f.a,f.b];fp=[1];for(let p=0;p<f.pow;p++)fp=mulP(fp,fPoly);}
+    else{let fPoly=[f.A,f.B,f.C];fp=[1];for(let p=0;p<f.pow;p++)fp=mulP(fp,fPoly);}
+    poly=mulP(poly,fp);
+  });
+  return poly;
+}
+function productoSinTermino(factores,termIdx,terminos){
+  const t=terminos[termIdx];const total=productoTotal(factores);
+  let divisor;const f=t.factorBase;
+  if(f.type==='linear'){let fp=[f.a,f.b];divisor=[1];for(let p=0;p<t.power;p++)divisor=mulP(divisor,fp);}
+  else{let fp=[f.A,f.B,f.C];divisor=[1];for(let p=0;p<t.power;p++)divisor=mulP(divisor,fp);}
+  const{q,r}=divPolyLong(total,divisor);
+  if(r.some(v=>Math.abs(v)>1e-6))throw new Error('Error al dividir. Verifica los factores.');
+  return q.map(v=>Math.round(v*1e9)/1e9);
+}
+function polyStr2(poly){
+  const terms=[];const g=poly.length-1;
+  for(let k=g;k>=0;k--){
+    const c=poly[g-k];if(Math.abs(c)<1e-9)continue;
+    const cf=new F(c).str();
+    if(k===0)terms.push(cf);
+    else if(k===1)terms.push(cf==='1'?'x':cf==='-1'?'-x':`${cf}x`);
+    else terms.push(cf==='1'?`x^${k}`:cf==='-1'?`-x^${k}`:`${cf}x^${k}`);
+  }
+  return terms.join(' + ').replace(/\+ -/g,'- ')||'0';
+}
+function renderMat(m,N,headers,pR,pC){
+  let h='<div class="mat-wrap"><div class="mat-outer"><span class="mat-bracket">[</span><table class="mat">';
+  if(headers){
+    h+='<thead><tr><th></th>';
+    headers.forEach(hh=>h+=`<th>${hh}</th>`);
+    h+='<th style="padding-left:10px">b</th></tr></thead>';
+  }
+  h+='<tbody>';
+  for(let i=0;i<N;i++){
+    h+=`<tr><td style="color:var(--g4);font-size:9px;">E${i+1}</td>`;
+    for(let j=0;j<N;j++){
+      const isPiv=i===pR&&j===pC;
+      h+=`<td class="${isPiv?'piv':''}">${m[i][j].str()}</td>`;
+    }
+    h+=`<td class="sep">|</td><td class="rhs">${m[i][N].str()}</td></tr>`;
+  }
+  h+='</tbody></table><span class="mat-bracket">]</span></div></div>';
+  return h;
+}
+
+let tipo='indef', historial=[];
+let sN=0, delay=0, htmlOut='';
+
+function setTipo(t){
+  tipo=t;
+  document.getElementById('btn-indef').classList.toggle('on',t==='indef');
+  document.getElementById('btn-def').classList.toggle('on',t==='def');
+  document.getElementById('limites').classList.toggle('vis',t==='def');
+}
+function cargar(n,d){
+  document.getElementById('num').value=n;
+  document.getElementById('den').value=d;
+}
+function limpiarTodo(){
+  document.getElementById('num').value='';
+  document.getElementById('den').value='';
+  document.getElementById('main-output').innerHTML=
+    '<div class="empty-state"><div class="empty-sym">∫</div><div class="empty-label">Resultado</div></div>';
+}
+function actualizarHistorial(){
+  const el=document.getElementById('historial');
+  if(!historial.length){el.innerHTML='<div class="hist-empty">— vacío —</div>';return;}
+  el.innerHTML=historial.slice(0,6).map(h=>
+    `<div class="hist-item"><span class="hist-f">∫(${h.f})dx</span><span class="hist-arr">→</span><span class="hist-r">${h.r}</span></div>`
+  ).join('');
+}
+function addStep(titulo,op,cls,cuerpo,opts){
+  const o=opts||{};sN++;
+  htmlOut+=`<div class="step ${cls}" style="animation-delay:${delay.toFixed(2)}s">
+    <div class="step-num">${String(sN).padStart(2,'0')}</div>
+    <div class="step-content">
+      <div class="step-head">
+        <span class="step-name">${titulo}</span>
+        <span class="step-op">${op||''}</span>
+      </div>`;
+  if(cuerpo)htmlOut+=`<div class="step-body">${cuerpo}</div>`;
+  if(o.mat)htmlOut+=renderMat(o.mat,o.N,o.headers||null,o.pR!=null?o.pR:-1,o.pC!=null?o.pC:-1);
+  htmlOut+=`</div></div>`;
+  delay+=0.06;
+}
+
+function integrarTerminoLineal(coef,factor,power){
+  if(coef.isZero())return null;
+  const a=F.p(factor.a.toString());
+  if(power===1){
+    const k=coef.div(a);const ks=k.str();
+    const pre=ks==='1'?'':ks==='-1'?'-':`(${ks})·`;
+    return`${pre}ln|${factor.str}|`;
+  }else{
+    const exp1=1-power;const denom=factor.a*exp1;
+    const k=coef.div(F.p(denom.toString()));const ks=k.str();
+    const pre=ks==='1'?'':ks==='-1'?'-':`(${ks})·`;
+    return`${pre}(${factor.str})^${exp1}`;
+  }
+}
+function integrarTerminoCuad(coefA,coefB,factor){
+  if(coefA.isZero()&&coefB.isZero())return null;
+  const{A:fA,B:fB,C:fC}=factor;
+  const p=fB/fA,q=fC/fA;
+  const disc=q-p*p/4;const sqrtDisc=Math.sqrt(Math.abs(disc));
+  const cA=coefA.val()/fA;const cB=coefB.val()/fA;const arcCoef=(cB-cA*p/2);
+  let result='';
+  if(Math.abs(cA)>1e-9){const half=new F(Math.round(cA/2*1e6),1000000n).str();result+=`(${half})·ln|${factor.str}|`;}
+  if(Math.abs(arcCoef)>1e-9&&sqrtDisc>1e-9){
+    const arcC=Math.round(arcCoef/sqrtDisc*1e6)/1e6;
+    const pHalf=Math.round(p/2*1e6)/1e6;
+    const sep=pHalf>0?`+${pHalf}`:pHalf<0?`${pHalf}`:'';
+    result+=(result?' + ':'')+`(${arcC})·arctan((x${sep})/${Math.round(sqrtDisc*1e6)/1e6})`;
+  }
+  return result||null;
+}
+function evalAntideriv(terminos,solVec,xv){
+  let sum=0;let vi=0;
+  terminos.forEach(t=>{
+    if(!t.isQuad){
+      const coef=solVec[vi++].val();const arg=t.factorBase.a*xv+t.factorBase.b;
+      if(Math.abs(arg)<1e-10)throw new Error(`Factor ${t.factorBase.str}=0 en x=${xv}`);
+      if(t.power===1){sum+=coef/t.factorBase.a*Math.log(Math.abs(arg));}
+      else{const exp1=1-t.power;const denom=t.factorBase.a*exp1;sum+=coef/denom*Math.pow(arg,exp1);}
+    }else{
+      const cA=solVec[vi++].val();const cB=solVec[vi++].val();
+      const{A:fA,B:fB,C:fC}=t.factorBase;const p=fB/fA,q=fC/fA;
+      const disc=q-p*p/4;const sqrtD=Math.sqrt(Math.abs(disc));
+      const argQ=fA*xv*xv+fB*xv+fC;
+      if(Math.abs(argQ)<1e-10)throw new Error(`Factor cuadrático=0 en x=${xv}`);
+      if(Math.abs(cA/fA)>1e-9)sum+=cA/fA/2*Math.log(Math.abs(argQ));
+      if(Math.abs((cB/fA-cA/fA*p/2)/sqrtD)>1e-9&&sqrtD>1e-9)
+        sum+=(cB/fA-cA/fA*p/2)/sqrtD*Math.atan((xv+p/2)/sqrtD);
+    }
+  });
+  return sum;
+}
+
+function resolver(){
+  const numRaw=document.getElementById('num').value.trim();
+  const denRaw=document.getElementById('den').value.trim();
+  const out=document.getElementById('main-output');
+  sN=0;delay=0;htmlOut='';
+
+  if(!numRaw||!denRaw){
+    out.innerHTML='<div class="error-wrap"><div class="error-box"><strong>campos vacíos</strong>Escribe el numerador y el denominador.</div></div>';
+    return;
+  }
+  try{
+    const numExpr=norm(numRaw);
+    const factores=parseDen(denRaw);
+    if(!factores.length)throw new Error('No se encontraron factores.');
+
+    const denFactStr=factores.map(f=>f.pow>1?`(${f.str})^${f.pow}`:f.str).join('·');
+    const denPolyCoeffs=productoTotal(factores);
+    const denGrado=denPolyCoeffs.length-1;
+    const numCoeffsRaw=polyCoeffs(numExpr,denGrado+1);
+    const numGrado=numCoeffsRaw.length-1;
+
+    // Factorización
+    if(!denRaw.trim().includes(',')){
+      const factStr=factores.map(f=>f.pow>1?`(${f.str})^${f.pow}`:f.str).join('·');
+      addStep('Factorizar denominador','raíces racionales','s-fact',
+        `<div class="fm">${denRaw} = ${factStr}</div>`,null);
+    }
+
+    // División previa
+    let numPoly=numCoeffsRaw,cocienteStr='';
+    if(numGrado>=denGrado){
+      const{q,r}=divPolyLong(numPoly,denPolyCoeffs);
+      const qStr=polyStr2(q);const rStr=polyStr2(r);
+      numPoly=r;cocienteStr=qStr;
+      addStep('División previa','cociente + residuo','s-div',
+        `<div class="fm">(${numRaw}) ÷ (${denFactStr})</div>`
+        +`<div class="sub">cociente: ${qStr} &nbsp;|&nbsp; residuo: ${rStr}</div>`
+        +`<div class="fm">= ${qStr} + (${rStr}) / [${denFactStr}]</div>`,null);
+    }
+
+    // Descomposición
+    const terminos=buildTerminos(factores);
+    const totalVars=terminos.reduce((s,t)=>s+(t.isQuad?2:1),0);
+    const allLabels=terminos.flatMap(t=>t.labels);
+    const descomp=terminos.map(t=>`${t.numStr}/(${t.factorStr})`).join(' + ');
+    addStep('Descomposición en fracciones parciales','forma general','s-init',
+      `<div class="fm">∫ (${numRaw}) / [${denFactStr}] dx</div>`
+      +`<div class="fm" style="margin-top:4px">${descomp}</div>`,null);
+
+    // Sistema
+    const termPolyMap=terminos.map((_,i)=>productoSinTermino(factores,i,terminos));
+    const N=totalVars;
+    const mat=[];
+    for(let eq=0;eq<N;eq++){
+      const row=[];for(let v=0;v<N;v++)row.push(new F(0n));row.push(new F(0n));mat.push(row);
+    }
+    let col=0;
+    terminos.forEach((t,ti)=>{
+      const poly=termPolyMap[ti];const g=poly.length-1;
+      if(!t.isQuad){
+        for(let eq=0;eq<N;eq++){const xpow=N-1-eq;const idx=g-xpow;const c=(idx>=0&&idx<poly.length)?poly[idx]:0;mat[eq][col]=mat[eq][col].add(F.p(c.toString()));}
+        col++;
+      }else{
+        for(let eq=0;eq<N;eq++){
+          const xpow=N-1-eq;
+          const idxA=g-(xpow-1);const cA=(xpow>=1&&idxA>=0&&idxA<poly.length)?poly[idxA]:0;
+          mat[eq][col]=mat[eq][col].add(F.p(cA.toString()));
+          const idxB=g-xpow;const cB=(idxB>=0&&idxB<poly.length)?poly[idxB]:0;
+          mat[eq][col+1]=mat[eq][col+1].add(F.p(cB.toString()));
+        }
+        col+=2;
+      }
+    });
+    const rhs=numPoly;const rhsG=rhs.length-1;
+    for(let eq=0;eq<N;eq++){const xpow=N-1-eq;const idx=rhsG-xpow;const c=(idx>=0&&idx<rhs.length)?rhs[idx]:0;mat[eq][N]=F.p(c.toString());}
+
+    const expInd=['x⁰','x¹','x²','x³','x⁴','x⁵','x⁶','x⁷'];
+    let sistHTML=`<div class="sub" style="margin-bottom:4px">sistema ${N}×${N}</div>`;
+    for(let eq=0;eq<N;eq++){
+      const xpow=N-1-eq;
+      const lhs=allLabels.map((l,j)=>{
+        if(mat[eq][j].isZero())return null;const cf=mat[eq][j].str();
+        return(cf==='1'?'':cf==='-1'?'-':`${cf}·`)+l;
+      }).filter(Boolean).join(' + ').replace(/\+ -/g,'- ')||'0';
+      sistHTML+=`<div class="fm">${expInd[xpow]}: ${lhs} = ${mat[eq][N].str()}</div>`;
+    }
+    addStep(`Sistema ${N} ecuaciones / ${N} incógnitas`,'['+allLabels.join(', ')+']','s-init',sistHTML,null);
+    addStep('Matriz aumentada','[A | b]','s-init',null,{mat,N,headers:allLabels});
+
+    // Gauss-Jordan
+    for(let i=0;i<N;i++){
+      let maxR=i;
+      for(let k=i+1;k<N;k++)if(Math.abs(mat[k][i].val())>Math.abs(mat[maxR][i].val()))maxR=k;
+      if(maxR!==i){
+        [mat[i],mat[maxR]]=[mat[maxR],mat[i]];
+        addStep(`Intercambio R${i+1} ↔ R${maxR+1}`,`swap`,'s-swap',null,{mat,N,headers:allLabels,pR:i,pC:i});
+      }
+      if(mat[i][i].isZero())throw new Error(`Pivote cero en col ${i+1}. Verifica factores.`);
+      const piv=mat[i][i];
+      if(!piv.isOne()){
+        for(let j=0;j<=N;j++)mat[i][j]=mat[i][j].div(piv);
+        addStep(`Normalizar R${i+1}`,`÷ ${piv.str()}`,'s-piv',null,{mat,N,headers:allLabels,pR:i,pC:i});
+      }
+      for(let k=0;k<N;k++){
+        if(k!==i&&!mat[k][i].isZero()){
+          const fac=mat[k][i];
+          for(let j=0;j<=N;j++)mat[k][j]=mat[k][j].sub(fac.mul(mat[i][j]));
+          addStep(`Eliminar R${k+1}`,`R${k+1}−(${fac.str()})·R${i+1}`,'s-elim',null,{mat,N,headers:allLabels});
+        }
+      }
+    }
+
+    // Solución
+    const solVec=mat.map(row=>row[N]);
+    const coefBody=`<div class="coefs-row">${allLabels.map((l,i)=>`<div class="coef-item"><div class="coef-var">${l}</div><div class="coef-val">${solVec[i].str()}</div></div>`).join('')}</div>`;
+    addStep('Coeficientes — solución',allLabels.map((l,i)=>`${l}=${solVec[i].str()}`).join('  '),'s-coef',coefBody,null);
+
+    // Integración
+    const partsInt=[];let vi=0;
+    terminos.forEach(t=>{
+      if(!t.isQuad){const coef=solVec[vi++];const r=integrarTerminoLineal(coef,t.factorBase,t.power);if(r)partsInt.push(r);}
+      else{const cA=solVec[vi++];const cB=solVec[vi++];const r=integrarTerminoCuad(cA,cB,t.factorBase);if(r)partsInt.push(r);}
+    });
+    const intBody=terminos.map((t,ti)=>{
+      let vi2=terminos.slice(0,ti).reduce((s,tt)=>s+(tt.isQuad?2:1),0);
+      if(!t.isQuad){const coef=solVec[vi2];if(coef.isZero())return null;const r=integrarTerminoLineal(coef,t.factorBase,t.power);return`<div class="fm">∫ (${coef.str()})/(${t.factorStr}) dx = ${r}</div>`;}
+      else{const cA=solVec[vi2],cB=solVec[vi2+1];if(cA.isZero()&&cB.isZero())return null;const r=integrarTerminoCuad(cA,cB,t.factorBase);return`<div class="fm">∫ (${cA.str()}x+${cB.str()})/(${t.factorStr}) dx = ${r}</div>`;}
+    }).filter(Boolean).join('');
+    addStep('Integrar cada fracción parcial','fórmulas directas','s-int',intBody,null);
+
+    // Final indefinida
+    const finalIndef=(cocienteStr&&cocienteStr!=='0'?`[∫(${cocienteStr})dx] + `:'')+partsInt.join(' + ').replace(/\+ -/g,'- ')+' + C';
+
+    // Definida
+    let resExtra='';
+    if(tipo==='def'){
+      const aVal=parseFloat(document.getElementById('lim-a').value);
+      const bVal=parseFloat(document.getElementById('lim-b').value);
+      if(isNaN(aVal)||isNaN(bVal))throw new Error('Límites inválidos.');
+      let cocPart=0;
+      if(cocienteStr&&cocienteStr!=='0'){
+        try{const nSim=1000,h=(bVal-aVal)/nSim;let s=0;
+          for(let i=0;i<=nSim;i++){const xi=aVal+i*h;const yi=math.evaluate(cocienteStr,{x:xi});s+=(i===0||i===nSim)?yi:(i%2===0?2*yi:4*yi);}
+          cocPart=(h/3)*s;}catch(e){cocPart=0;}
+      }
+      const Fb=evalAntideriv(terminos,solVec,bVal)+cocPart;
+      const Fa=evalAntideriv(terminos,solVec,aVal);
+      const resultado=Fb-Fa;
+      addStep(`Evaluar F(${bVal}) − F(${aVal})`,`= ${resultado.toFixed(6)}`,'s-coef',
+        `<div class="fm">F(${bVal}) ≈ ${Fb.toFixed(6)}</div><div class="fm">F(${aVal}) ≈ ${Fa.toFixed(6)}</div><div class="fm">Resultado = ${resultado.toFixed(6)}</div>`,null);
+      resExtra=`<div class="result-def"><div class="result-def-label">Integral definida [${aVal}, ${bVal}]</div><div class="result-def-val">${resultado.toFixed(6)}</div></div>`;
+    }
+
+    const etiq=tipo==='indef'?`∫ (${numRaw}) / [${denFactStr}] dx =`:`∫[a,b] (${numRaw}) / [${denFactStr}] dx =`;
+
+    out.innerHTML=`<div class="output">
+      <div class="result-hero">
+        <div class="result-label">${etiq}</div>
+        <div class="result-expr">${finalIndef}</div>
+        ${resExtra}
+      </div>
+      <div class="steps-header"><span class="steps-title">Procedimiento</span><div class="steps-line"></div></div>
+      ${htmlOut}
+    </div>`;
+
+    historial.unshift({f:`(${numRaw})/${denRaw}`,r:partsInt.join('+').replace(/\+ -/g,'-')+'+C'});
+    actualizarHistorial();
+
+  }catch(e){
+    out.innerHTML=`<div class="error-wrap"><div class="error-box"><strong>⚠ error</strong>${e.message}</div></div>`;
+  }
+}
+
+document.getElementById('num').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('den').focus();});
+document.getElementById('den').addEventListener('keydown',e=>{if(e.key==='Enter')resolver();});
+</script>
+</body>
+</html>
